@@ -1,0 +1,52 @@
+name: Write queue events to TimeTree
+
+# 書き込みキュー用 Google カレンダーの未処理予定を、30 分ごとに
+# TimeTree へ作成するワークフロー。
+# 配置場所: リポジトリの .github/workflows/write.yml
+# スクリプト: リポジトリ直下の write_to_timetree.py
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "ドライラン（TimeTree へ作成せず、対象予定だけログに出す）"
+        type: boolean
+        default: true
+  schedule:
+    # 30 分ごと（GitHub の都合で数分〜十数分遅れることがある）
+    - cron: "*/30 * * * *"
+
+# 同時実行を防ぐ（実行中に次が来たら終わるまで待つ）
+concurrency:
+  group: write-to-timetree
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install curl_cffi google-api-python-client google-auth
+
+      - name: Write events to TimeTree
+        env:
+          # 読み取り同期と同じ Secrets を再利用する
+          TIMETREE_EMAIL: ${{ secrets.TIMETREE_EMAIL }}
+          TIMETREE_PASSWORD: ${{ secrets.TIMETREE_PASSWORD }}
+          TIMETREE_CALENDAR_CODE: ${{ secrets.TIMETREE_CALENDAR_CODE }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          # 書き込みキュー用カレンダーの ID（新規に Secret 追加が必要）
+          QUEUE_CALENDAR_ID: ${{ secrets.QUEUE_CALENDAR_ID }}
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '' }}
+        run: python write_to_timetree.py
