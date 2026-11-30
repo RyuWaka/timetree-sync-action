@@ -120,7 +120,7 @@ def list_queue_events(service, calendar_id: str):
                 timeMin=time_min,
                 timeMax=time_max,
                 singleEvents=False,  # 繰り返し予定はシリーズのまま扱う（下で個別に警告）
-                orderBy="startTime",
+                # orderBy="startTime" は singleEvents=True の時しか使えないため指定しない
                 pageToken=page_token,
             )
             .execute()
@@ -129,6 +129,9 @@ def list_queue_events(service, calendar_id: str):
         page_token = resp.get("nextPageToken")
         if not page_token:
             break
+    # API 側で並べ替えできないので開始時刻順にソートする
+    events.sort(key=lambda e: (e.get("start", {}).get("dateTime")
+                               or e.get("start", {}).get("date") or ""))
     return events
 
 
