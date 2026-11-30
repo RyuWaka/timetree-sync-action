@@ -172,15 +172,15 @@ class TimeTreeClient:
 
     def login(self):
         """PUT /api/v1/auth/email/signin でログインし _session_id Cookie を得る。"""
-        # TODO(未確認): TimeTree-Exporter の auth.py はログイン試行ごとに
-        # 「一意な識別子」を含むと DeepWiki の解析にあるが、フィールド名の
-        # 原文確認ができなかった。ここでは email / password に加えて
-        # uuid フィールドも送る（解析情報に基づく推定）。
-        # サインインが失敗する場合は、uuid を外す／フィールド名を見直すこと。
+        # 動作確認済みの実装（porinpi 版が内包する timetree_exporter、
+        # acdcnow 版、timetree-mcp の3実装すべて一致）:
+        # - メールアドレスのフィールド名は "email" ではなく "uid"
+        # - uuid はハイフンなし32桁16進数（uuid4().hex）
+        # フィールド名を間違えると 400 / code -403 "failed to api request" になる。
         payload = {
-            "email": self._email,
+            "uid": self._email,
             "password": self._password,
-            "uuid": str(uuid_module.uuid4()),
+            "uuid": uuid_module.uuid4().hex,
         }
         resp = self._session.put(
             f"{TIMETREE_API}/auth/email/signin",
