@@ -74,7 +74,7 @@ class Event:
             if self.MY_USER_ID and self.attendees and self.MY_USER_ID not in self.attendees:
                 event["colorId"] = self.GRAY_COLOR_ID
             if self.location:                      
-            event["location"] = self.location
+                event["location"] = self.location
 
         if self.description:
             event["description"] = self.description
