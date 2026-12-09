@@ -70,11 +70,11 @@ class Event:
                 "timeZone": "Asia/Tokyo",
             }
 
-            # 参加メンバーがいて、自分が入っていない予定だけグレーにする
-            if self.MY_USER_ID and self.attendees and self.MY_USER_ID not in self.attendees:
-                event["colorId"] = self.GRAY_COLOR_ID
-            if self.location:                      
-                event["location"] = self.location
+        # 参加メンバーがいて、自分が入っていない予定だけグレーにする
+        if self.MY_USER_ID and self.attendees and self.MY_USER_ID not in self.attendees:
+            event["colorId"] = self.GRAY_COLOR_ID
+        if self.location:                      
+            event["location"] = self.location
 
         if self.description:
             event["description"] = self.description
