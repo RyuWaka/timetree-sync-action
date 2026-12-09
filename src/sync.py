@@ -136,5 +136,3 @@ def sync():
         deleted_count,
         skipped_count,
     )
-
-    logger.debug("Calendar users: %s", calendar.metadata.get("calendar_users"))
