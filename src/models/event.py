@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 @dataclass
 class Event:
     SYNC_SOURCE: ClassVar[str] = "timetree-sync-action"
+    MY_USER_ID: ClassVar[int | None] = 1068842340  # 若山竜己
+    GRAY_COLOR_ID: ClassVar[str] = "8"  # Graphite（グレー）
 
     id: str
     title: str
@@ -15,6 +17,7 @@ class Event:
     all_day: bool
     location: str | None = None
     description: str | None = None
+attendees: list | None = None
 
     @classmethod
     def from_timetree(cls, event: dict):
@@ -33,8 +36,9 @@ class Event:
                 tz=end_tz,
             ),
             all_day=event["all_day"],
+            attendees=event.get("attendees") or None,
             location=event.get("location") or None,
-            description=event.get("note") or None,
+            description=event.get("note") or None,        
         )
 
     def to_google(self, calendar_code: str) -> dict:
@@ -66,7 +70,10 @@ class Event:
                 "timeZone": "Asia/Tokyo",
             }
 
-        if self.location:
+            # 参加メンバーがいて、自分が入っていない予定だけグレーにする
+            if self.MY_USER_ID and self.attendees and self.MY_USER_ID not in self.attendees:
+                event["colorId"] = self.GRAY_COLOR_ID
+            if self.location:                      
             event["location"] = self.location
 
         if self.description:
@@ -83,4 +90,5 @@ class Event:
             and google.get("description") == google_event.get("description")
             and google.get("start") == google_event.get("start")
             and google.get("end") == google_event.get("end")
+            and google.get("colorId") == google_event.get("colorId")
         )
