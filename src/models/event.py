@@ -17,7 +17,7 @@ class Event:
     all_day: bool
     location: str | None = None
     description: str | None = None
-attendees: list | None = None
+    attendees: list | None = None
 
     @classmethod
     def from_timetree(cls, event: dict):
