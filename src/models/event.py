@@ -8,7 +8,10 @@ from zoneinfo import ZoneInfo
 class Event:
     SYNC_SOURCE: ClassVar[str] = "timetree-sync-action"
     MY_USER_ID: ClassVar[int | None] = 1068842340  # 若山竜己
+    PARTNER_USER_ID: ClassVar[int | None] = 20220287  # 聖菜
     GRAY_COLOR_ID: ClassVar[str] = "8"  # Graphite（グレー）
+    RED_COLOR_ID: ClassVar[str] = "11"  # Tomato（赤）
+    PEACOCK_COLOR_ID: ClassVar[str] = "7"  # Peacock（ピーコック）
 
     id: str
     title: str
@@ -70,9 +73,17 @@ class Event:
                 "timeZone": "Asia/Tokyo",
             }
 
-        # 参加メンバーがいて、自分が入っていない予定だけグレーにする
-        if self.MY_USER_ID and self.attendees and self.MY_USER_ID not in self.attendees:
+        # 参加メンバーによる色分け: 二人とも参加=赤、自分だけ・未設定=ピーコック、自分が入っていない=グレー
+        if self.attendees and self.MY_USER_ID and self.MY_USER_ID not in self.attendees:
             event["colorId"] = self.GRAY_COLOR_ID
+        elif (
+            self.attendees
+            and self.PARTNER_USER_ID
+            and self.PARTNER_USER_ID in self.attendees
+        ):
+            event["colorId"] = self.RED_COLOR_ID
+        else:
+            event["colorId"] = self.PEACOCK_COLOR_ID
         if self.location:                      
             event["location"] = self.location
 
